@@ -44,6 +44,46 @@ EOT
       query_strings                 = optional(list(string))
     }))
   }))
-  # Note: 16 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_frontdoor_routes : (
+        v.cache == null || (v.cache.query_strings == null || (alltrue([for x in v.cache.query_strings : !strcontains(x, ",")])))
+      )
+    ])
+    error_message = "must not contain any of: ,"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_frontdoor_routes : (
+        v.cache == null || (v.cache.query_string_caching_behavior == null || (contains(["IgnoreQueryString", "IgnoreSpecifiedQueryStrings", "IncludeSpecifiedQueryStrings", "UseQueryString"], v.cache.query_string_caching_behavior)))
+      )
+    ])
+    error_message = "must be one of: IgnoreQueryString, IgnoreSpecifiedQueryStrings, IncludeSpecifiedQueryStrings, UseQueryString"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_frontdoor_routes : (
+        v.cache == null || (v.cache.content_types_to_compress == null || (alltrue([for x in v.cache.content_types_to_compress : contains(["application/eot", "application/font", "application/font-sfnt", "application/javascript", "application/json", "application/opentype", "application/otf", "application/pkcs7-mime", "application/truetype", "application/ttf", "application/vnd.ms-fontobject", "application/xhtml+xml", "application/xml", "application/xml+rss", "application/x-font-opentype", "application/x-font-truetype", "application/x-font-ttf", "application/x-httpd-cgi", "application/x-mpegurl", "application/x-opentype", "application/x-otf", "application/x-perl", "application/x-ttf", "application/x-javascript", "font/eot", "font/ttf", "font/otf", "font/opentype", "image/svg+xml", "text/css", "text/csv", "text/html", "text/javascript", "text/js", "text/plain", "text/richtext", "text/tab-separated-values", "text/xml", "text/x-script", "text/x-component", "text/x-java-source"], x)])))
+      )
+    ])
+    error_message = "must be one of: application/eot, application/font, application/font-sfnt, application/javascript, application/json, application/opentype, application/otf, application/pkcs7-mime, application/truetype, application/ttf, application/vnd.ms-fontobject, application/xhtml+xml, application/xml, application/xml+rss, application/x-font-opentype, application/x-font-truetype, application/x-font-ttf, application/x-httpd-cgi, application/x-mpegurl, application/x-opentype, application/x-otf, application/x-perl, application/x-ttf, application/x-javascript, font/eot, font/ttf, font/otf, font/opentype, image/svg+xml, text/css, text/csv, text/html, text/javascript, text/js, text/plain, text/richtext, text/tab-separated-values, text/xml, text/x-script, text/x-component, text/x-java-source"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_frontdoor_routes : (
+        v.forwarding_protocol == null || (contains(["HttpOnly", "HttpsOnly", "MatchRequest"], v.forwarding_protocol))
+      )
+    ])
+    error_message = "must be one of: HttpOnly, HttpsOnly, MatchRequest"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_frontdoor_routes : (
+        alltrue([for x in v.supported_protocols : contains(["Http", "Https"], x)])
+      )
+    ])
+    error_message = "must be one of: Http, Https"
+  }
+  # Note: 11 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
