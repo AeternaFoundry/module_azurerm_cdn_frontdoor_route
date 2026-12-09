@@ -21,6 +21,11 @@ Optional:
         - content_types_to_compress (optional)
         - query_string_caching_behavior (optional)
         - query_strings (optional)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -42,6 +47,12 @@ EOT
       content_types_to_compress     = optional(list(string))
       query_string_caching_behavior = optional(string)
       query_strings                 = optional(list(string))
+    }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
     }))
   }))
   validation {
